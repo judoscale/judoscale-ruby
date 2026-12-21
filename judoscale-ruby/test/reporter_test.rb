@@ -65,7 +65,6 @@ module Judoscale
           all_metrics = web_metrics + job_metrics
 
           expected_body = Report.new(Judoscale.adapters, Config.instance, all_metrics, booted_at: Time.now.to_i).as_json
-          _(expected_body[:metadata]).must_equal({booted_at: Time.now.to_i})
           stub = stub_request(:post, "http://example.com/api/test-token/v3/reports")
             .with(body: JSON.generate(expected_body))
 
@@ -73,6 +72,19 @@ module Judoscale
 
           assert_requested stub
         end
+      end
+
+      it "reports the time the reporter started, not the time of each report" do
+        booted_at = Time.now.utc - 60
+        freeze_time(booted_at) {
+          Reporter.instance.stub(:run_loop, nil) { Reporter.instance.start!(Config.instance, Judoscale.adapters) }
+        }
+        stub = stub_request(:post, "http://example.com/api/test-token/v3/reports")
+          .with { |request| JSON.parse(request.body)["metadata"] == {"booted_at" => booted_at.to_i} }
+
+        Reporter.instance.run_metrics_collection(Config.instance, [])
+
+        assert_requested stub
       end
 
       it "initializes the reporter with all registered web and job metrics collectors when on the first runtime container" do
