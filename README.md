@@ -93,6 +93,7 @@ The reporter runs in its own thread so your web requests and background jobs are
 - Judoscale gem versions
 - Dyno name (example: web.1)
 - PID
+- Time the reporter started in the process
 - Collection of queue time and utilization metrics for web
 - Collection of queue time and/or queue depth metrics, and busy metrics, for workers (see below)
 

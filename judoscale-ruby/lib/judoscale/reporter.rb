@@ -18,6 +18,7 @@ module Judoscale
 
     def start!(config, adapters)
       @pid = Process.pid
+      @booted_at = Time.now.to_i
 
       if config.current_platform.ephemeral_instance?
         logger.debug "Reporter not started: in an ephemeral container"
@@ -80,12 +81,13 @@ module Judoscale
       @_thread&.terminate
       @_thread = nil
       @pid = nil
+      @booted_at = nil
     end
 
     private
 
     def report(config, metrics)
-      report = Report.new(Judoscale.adapters, config, metrics)
+      report = Report.new(Judoscale.adapters, config, metrics, booted_at: @booted_at)
       logger.info "Reporting #{report.metrics.size} metrics"
       result = AdapterApi.new(config).report_metrics(report.as_json)
 
