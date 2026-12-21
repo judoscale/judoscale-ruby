@@ -64,7 +64,8 @@ module Judoscale
           job_metrics = Test::TestJobMetricsCollector.new.collect
           all_metrics = web_metrics + job_metrics
 
-          expected_body = Report.new(Judoscale.adapters, Config.instance, all_metrics).as_json
+          expected_body = Report.new(Judoscale.adapters, Config.instance, all_metrics, booted_at: Time.now.to_i).as_json
+          _(expected_body[:metadata]).must_equal({booted_at: Time.now.to_i})
           stub = stub_request(:post, "http://example.com/api/test-token/v3/reports")
             .with(body: JSON.generate(expected_body))
 

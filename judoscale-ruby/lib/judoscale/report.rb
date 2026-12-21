@@ -2,12 +2,13 @@
 
 module Judoscale
   class Report
-    attr_reader :adapters, :config, :metrics
+    attr_reader :adapters, :config, :metrics, :booted_at
 
-    def initialize(adapters, config, metrics = [])
+    def initialize(adapters, config, metrics = [], booted_at: nil)
       @adapters = adapters
       @config = config
       @metrics = metrics
+      @booted_at = booted_at
     end
 
     def as_json
@@ -23,6 +24,9 @@ module Judoscale
             metric.identifier,
             metric.queue_name
           ]
+        },
+        metadata: {
+          booted_at: booted_at
         }
       }
     end
